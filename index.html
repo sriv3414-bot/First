@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>School & College Timetable Spec</title>
+  <style>
+    :root{
+      --page-bg: #ffffff;
+      --ink: #111827;            /* gray-900 */
+      --muted: #6b7280;          /* gray-500 */
+      --accent: #2563eb;         /* blue-600 */
+      --rule: #e5e7eb;           /* gray-200 */
+      --chip: #f3f4f6;           /* gray-100 */
+      --shadow: 0 10px 25px rgba(0,0,0,.08);
+    }
+    .dark{
+      --page-bg: #0b0f16;
+      --ink: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --rule: #111827;
+      --chip: #0f172a;
+      --shadow: 0 10px 25px rgba(0,0,0,.3);
+      background: #020617;
+    }
+    *{ box-sizing: border-box; }
+    html, body{
+      margin: 0;
+      padding: 0;
+      background: #f3f4f6;
+      color: var(--ink);
+      font: 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    .dark body{ background: #020617; }
+
+    .toolbar{
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: saturate(180%) blur(8px);
+      background: rgba(255,255,255,.8);
+      border-bottom: 1px solid var(--rule);
+      padding: .6rem;
+      display: flex;
+      gap: .5rem;
+      justify-content: center;
+    }
+    .dark .toolbar{ background: rgba(2,6,23,.7); }
+
+    .btn{
+      appearance: none;
+      border: 1px solid var(--rule);
+      background: var(--page-bg);
+      color: var(--ink);
+      padding: .55rem .9rem;
+      border-radius: .75rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform .04s ease, box-shadow .2s ease, border-color .2s ease;
+      box-shadow: 0 1px 0 rgba(0,0,0,.03);
+    }
+    .btn:hover{ border-color: var(--accent); box-shadow: 0 6px 16px rgba(37,99,235,.08); }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(37,99,235,.25);
+    }
+    .wrap{
+      max-width: 1100px;
+      margin: 24px auto 80px;
+      padding: 0 16px;
+    }
+    .page{
+      width: 100%;
+      max-width: 900px;          /* nice reading width */
+      margin: 0 auto;
+      background: var(--page-bg);
+      border: 1px solid var(--rule);
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 48px 52px;
+    }
+    @media (min-width: 1100px){
+      .page{ padding: 56px 64px; }
+    }
+    header h1{
+      margin: 0 0 .25rem 0;
+      font-size: clamp(1.4rem, 2.2vw, 2rem);
+      line-height: 1.25;
+    }
+    header p{
+      margin: 0 0 1.25rem 0;
+      color: var(--muted);
+      font-size: .975rem;
+    }
+    .meta{
+      display: flex;
+      gap: .5rem .75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+    .chip{
+      background: var(--chip);
+      color: var(--muted);
+      border: 1px solid var(--rule);
+      padding: .25rem .6rem;
+      border-radius: 999px;
+      font-size: .85rem;
+      font-weight: 600;
+    }
+    hr{
+      border: none;
+      border-top: 1px solid var(--rule);
+      margin: 20px 0 28px;
+    }
+    section{
+      margin-bottom: 28px;
+    }
+    h2{
+      font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+      margin: 0 0 .35rem 0;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    h2 .tag{
+      font-size: .8rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      padding: .15rem .5rem;
+      border-radius: .5rem;
+      letter-spacing: .02em;
+    }
+    .subtitle{
+      margin: 0 0 .75rem 0;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+    ol{
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+    li{ margin: .35rem 0; }
+    .grid{
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 800px){
+      .grid{
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+    }
+    .card{
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      background: var(--page-bg);
+    }
+    .footer-note{
+      margin-top: 26px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    /* Print styles (for "Print to PDF") */
+    @media print{
+      body{ background: #fff; }
+      .toolbar{ display: none; }
+      .wrap{ margin: 0; padding: 0; }
+      .page{
+        max-width: 100%;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 24mm 18mm;
+      }
+      .card{ break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="btn" id="darkModeBtn" aria-pressed="false">🌙 Toggle Dark Mode</button>
+    <button class="btn" id="copyBtn">📋 Copy Plain Text</button>
+    <button class="btn primary" id="pngBtn">⬇️ Download as PNG</button>
+    <button class="btn" id="printBtn">🖨️ Print / Save as PDF</button>
+  </div>
+
+  <div class="wrap">
+    <main id="captureArea" class="page" role="document" aria-label="Timetable Specification">
+      <header>
+        <h1>School &amp; College Timetable — UI Flow Spec</h1>
+        <p>Clean, copy-ready version of your handwritten notes.</p>
+        <div class="meta">
+          <span class="chip">Spec</span>
+          <span class="chip">Version 1.0</span>
+          <span class="chip">Editable</span>
+        </div>
+      </header>
+
+      <hr />
+
+      <div class="grid">
+        <section class="card" aria-labelledby="schoolTitle">
+          <h2 id="schoolTitle"><span class="tag">1</span> School / College → Button 1</h2>
+          <p class="subtitle">School</p>
+          <ol>
+            <li>Select Std I – XII</li>
+            <li>Select Hours/Periods</li>
+            <li>Hours</li>
+            <li>Select Subject (Std Wise)</li>
+            <li>Selected subject shows on left side</li>
+            <li>Right side – Staff Name entry by subject</li>
+            <li>Submit → Create Time Table</li>
+          </ol>
+        </section>
+
+        <section class="card" aria-labelledby="collegeTitle">
+          <h2 id="collegeTitle"><span class="tag">2</span> College → Button 2</h2>
+          <p class="subtitle">College</p>
+          <ol>
+            <li>Select UG/PG</li>
+            <li>Select Year (I, II, III) / (I, II)</li>
+            <li>Select Day Order (1–6)</li>
+            <li>Select Hours/Periods → Timings</li>
+            <li>Year-wise Subject entry</li>
+            <li>Left side – Show subjects</li>
+            <li>Right side – Show staff entries</li>
+            <li>Create Time Table</li>
+          </ol>
+        </section>
+      </div>
+
+      <p class="footer-note">
+        Tip: Use the buttons above to copy the text, export as an image, or print to PDF. You can tweak headings and lists directly in this file.
+      </p>
+    </main>
+  </div>
+
+  <!-- html2canvas for PNG export -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha256-8d1xgq6i2T3U2JmHqCwDq8m8kN7o7p0t3ZC3tJg4aFo=" crossorigin="anonymous"></script>
+  <script>
+    (function(){
+      const root = document.documentElement;
+      const darkBtn = document.getElementById('darkModeBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const pngBtn  = document.getElementById('pngBtn');
+      const printBtn= document.getElementById('printBtn');
+      const capture = document.getElementById('captureArea');
+
+      // Dark mode toggle with persistence
+      const key = 'ttb_darkmode';
+      const saved = localStorage.getItem(key);
+      if(saved === '1'){ document.documentElement.classList.add('dark'); darkBtn.setAttribute('aria-pressed','true'); }
+
+      darkBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(key, isDark ? '1' : '0');
+        darkBtn.setAttribute('aria-pressed', String(isDark));
+      });
+
+      // Copy plain text (ordered lists as lines)
+      copyBtn.addEventListener('click', async () => {
+        try{
+          // Build a clean plain text version
+          const parts = [];
+          parts.push('1. School / College → Button 1');
+          parts.push('School');
+          parts.push('1) Select Std I – XII');
+          parts.push('2) Select Hours/Periods');
+          parts.push('3) Hours');
+          parts.push('4) Select Subject (Std Wise)');
+          parts.push('5) Selected subject shows on left side');
+          parts.push('6) Right side – Staff Name entry by subject');
+          parts.push('7) Submit → Create Time Table');
+          parts.push('');
+          parts.push('2. College → Button 2');
+          parts.push('College');
+          parts.push('1) Select UG/PG');
+          parts.push('2) Select Year (I, II, III) / (I, II)');
+          parts.push('3) Select Day Order (1–6)');
+          parts.push('4) Select Hours/Periods → Timings');
+          parts.push('5) Year-wise Subject entry');
+          parts.push('6) Left side – Show subjects');
+          parts.push('7) Right side – Show staff entries');
+          parts.push('8) Create Time Table');
+
+          await navigator.clipboard.writeText(parts.join('\n'));
+          copyBtn.textContent = '✅ Copied';
+          setTimeout(()=> copyBtn.textContent = '📋 Copy Plain Text', 1400);
+        }catch(e){
+          alert('Copy failed. Select the text on the page and press Ctrl/Cmd + C.');
+        }
+      });
+
+      // Download as PNG
+      pngBtn.addEventListener('click', async () => {
+        pngBtn.disabled = true;
+        const old = pngBtn.textContent;
+        pngBtn.textContent = 'Rendering…';
+        try{
+          // Ensure fonts/layout are settled
+          await new Promise(r => requestAnimationFrame(()=> requestAnimationFrame(r)));
+          const canvas = await html2canvas(capture, {
+            scale: Math.min(window.devicePixelRatio, 2), // crisp but not huge
+            backgroundColor: null,
+            useCORS: true
+          });
+          const data = canvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = data;
+          a.download = 'timetable-spec.png';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          pngBtn.textContent = '✅ PNG Saved';
+        }catch(err){
+          console.error(err);
+          alert('Could not generate image. Try in a desktop browser.');
+          pngBtn.textContent = old;
+        }finally{
+          pngBtn.disabled = false;
+          setTimeout(()=> pngBtn.textContent = '⬇️ Download as PNG', 1400);
+        }
+      });
+
+      // Print / Save as PDF
+      printBtn.addEventListener('click', () => window.print());
+    })();
+  </script>
+</body>
+</html>
